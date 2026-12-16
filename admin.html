@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Статистика проектов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1218;color:#edf2f7;font:15px/1.5 system-ui;color-scheme:dark}
+main{max-width:1120px;margin:auto;padding:5vh 4%}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em}h2{font-size:20px}
+small,footer,dt,p{color:#a7b5c5;font-size:14px}small{font:12px monospace;letter-spacing:.1em;color:#77e6be}
+section,form{padding:clamp(16px,3vw,30px);border:1px solid #293440;background:#151d26;border-radius:20px}
+form{max-width:410px;margin:12vh auto 0}label,input,form button{display:block;width:100%;margin-top:16px}
+input,select,button{padding:11px 15px;border-radius:10px;border:1px solid #3b4b5c;background:#111922;font:inherit;color:inherit}
+input{margin-top:6px}button,select{cursor:pointer}form button{background:#77e6be;color:#0c1d19;font-weight:700}
+button:hover{border-color:#77e6be}button:disabled{opacity:.5}#status{text-align:center;color:#ffbe87;margin:18px auto;max-width:490px}
+article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:20px;margin:26px 0}
+section{--accent:#77e6be}section+section{--accent:#aab1ff}h2,dd{color:var(--accent)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin:24px 0}dd{font-size:29px;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+.chart{display:flex;height:140px;gap:1px;align-items:end;background:repeating-linear-gradient(#2b3743 0 1px,transparent 1px 25%);margin:14px 0 6px}
+.chart i{flex:1;background:linear-gradient(to top,var(--accent) var(--active),#465465 var(--active));border-radius:3px 3px 0 0}
+.chart i:hover{outline:1px solid white}summary{cursor:pointer;margin-top:22px}table{width:100%;text-align:right;font-size:13px;border-collapse:collapse}
+td,th{padding:7px 0;border-bottom:1px solid #293440}td:first-child,th:first-child{text-align:left}
+</style>
+<main>
+  <form id="login" hidden>
+    <small>ДОСТУП ВЛАДЕЛЬЦА</small>
+    <h1>Статистика проектов</h1>
+    <label>Электронная почта<input type="email" id="email" autocomplete="username" required></label>
+    <label>Пароль<input type="password" id="password" autocomplete="current-password" required></label>
+    <button>Войти</button>
+  </form>
+  <div id="dashboard" hidden>
+    <header>
+      <div><small>ОБЗОР / МСК</small><h1>Статистика проектов</h1></div>
+      <nav>
+        <select id="days" aria-label="Период"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option></select>
+        <button id="refresh">Обновить</button><button id="logout">Выйти</button>
+      </nav>
+    </header>
+    <article id="cards"></article>
+    <p>Посетители считаются по браузерам. Один браузер учитывается один раз за выбранный период. Завершения и победы относятся к дате начала партии.</p>
+  </div>
+  <p id="status" role="status">Загрузка…</p>
+</main>
+<script src="js/admin.js"></script>
+</html>

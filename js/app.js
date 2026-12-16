@@ -421,7 +421,7 @@ function calculate() {
   // Округление до 2 знаков для предотвращения погрешностей точности IEEE 754 при сравнении с порогами тиров
   const dli = Math.max(minDli, Math.round(product * 10000) / 100);
   renderResult(dli, ks);
-  incrementCalcCounter();
+  window.trackStat?.('calculate');
 }
 
 /* ─── Result Presentation ──────────────────────────────── */
@@ -562,7 +562,7 @@ function renderResult(dli, ks) {
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <button id="share-btn"
-        onclick="shareCurrentResult()"
+        onclick="window.trackStat?.('share'); shareCurrentResult()"
         class="py-3 px-3 sm:px-4 font-mono font-medium text-[11px] sm:text-xs border border-term-border text-term-mid hover:border-[#29a8eb] hover:text-[#29a8eb] active:scale-95 transition-all duration-150 flex items-center justify-center gap-2">
         <svg class="flex-shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
         <span id="share-btn-text">отправить диагноз в telegram</span>
@@ -656,56 +656,4 @@ if (typeof window !== 'undefined') {
   window.hideResult = hideResult;
   window.calculate = calculate;
   window.renderResult = renderResult;
-  window.incrementCalcCounter = incrementCalcCounter;
-  window.loadCalcCounter = loadCalcCounter;
 }
-
-/* ─── Calculation Counter ──────────────────────────────────
-   Uses countapi.xyz — a free, zero-auth hit counter API.
-   Counter increments only on actual calculate() calls,
-   not on page loads, to reflect real usage.
-   Namespace: dli-calc / Key: calculations-v1
-   ─────────────────────────────────────────────────────── */
-const COUNTER_URL = 'https://api.countapi.xyz/hit/dli-calc/calculations-v1';
-const COUNTER_READ_URL = 'https://api.countapi.xyz/get/dli-calc/calculations-v1';
-
-function formatCount(n) {
-  if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'K';
-  return n.toString();
-}
-
-function updateCounterEl(value) {
-  const el = document.getElementById('calc-counter-value');
-  if (!el) return;
-  el.textContent = formatCount(value);
-  // reveal the badge smoothly
-  const badge = document.getElementById('calc-counter-badge');
-  if (badge) badge.classList.remove('opacity-0');
-}
-
-function incrementCalcCounter() {
-  fetch(COUNTER_URL)
-    .then(r => r.json())
-    .then(data => {
-      if (data && data.value != null) {
-        updateCounterEl(data.value);
-      } else {
-        // Key might not exist yet — create it on first hit
-        return fetch('https://api.countapi.xyz/create?namespace=dli-calc&key=calculations-v1&value=1')
-          .then(r => r.json())
-          .then(d => { if (d && d.value != null) updateCounterEl(d.value); });
-      }
-    })
-    .catch(() => { /* silent — counter is non-critical */ });
-}
-
-function loadCalcCounter() {
-  fetch(COUNTER_READ_URL)
-    .then(r => r.json())
-    .then(data => { if (data && data.value != null) updateCounterEl(data.value); })
-    .catch(() => { /* silent */ });
-}
-
-// Load current count on page start (read-only, no increment)
-loadCalcCounter();
-
